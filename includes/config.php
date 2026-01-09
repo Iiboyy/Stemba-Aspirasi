@@ -2,7 +2,7 @@
 session_start();
 
 $host = 'localhost';
-$dbname = 'stembaaspirasi       ';
+$dbname = 'stembaaspirasi';
 $username = 'root';
 $password = '';
 
