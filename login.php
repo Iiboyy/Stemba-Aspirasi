@@ -2,7 +2,7 @@
 include 'includes/config.php';
 
 if (isset($_SESSION['user_id'])) {
-    header("Location: dashboard.php");
+    header("Location: index.php");
     exit();
 }
 
@@ -14,21 +14,32 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     if (!empty($username) && !empty($password)) {
         try {
-            $stmt = $pdo->prepare("SELECT * FROM users WHERE username = ? OR email = ?");
+            $stmt = $pdo->prepare(
+                "SELECT id, username, password, role, kelas, jurusan, foto 
+                 FROM users 
+                 WHERE username = ? OR email = ?"
+            );
             $stmt->execute([$username, $username]);
-            $user = $stmt->fetch();
+            $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
             if ($user && password_verify($password, $user['password'])) {
-                $_SESSION['user_id'] = $user['id'];
-                $_SESSION['username'] = $user['username'];
-                $_SESSION['role'] = $user['role'];
 
-                if ($user['role'] == 'admin') {
+                // ===== SESSION USER =====
+                $_SESSION['user_id']  = $user['id'];
+                $_SESSION['username'] = $user['username'];
+                $_SESSION['role']     = $user['role'];
+                $_SESSION['kelas']    = $user['kelas'];
+                $_SESSION['jurusan']  = $user['jurusan'];
+                $_SESSION['foto']     = $user['foto'];
+
+                // ===== REDIRECT =====
+                if ($user['role'] === 'admin') {
                     header("Location: admin/index.php");
                 } else {
-                    header("Location: dashboard.php");
+                    header("Location: index.php");
                 }
                 exit();
+
             } else {
                 $error = "Username/email atau password salah!";
             }
